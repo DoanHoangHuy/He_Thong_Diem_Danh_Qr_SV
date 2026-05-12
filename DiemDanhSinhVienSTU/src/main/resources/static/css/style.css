@@ -1,0 +1,30 @@
+body {
+            /* 1. Gọi ảnh từ thư mục static/images/ */
+            /* Lưu ý: Trong Spring Boot, static được hiểu là gốc '/' */
+            background-image: url('/images/co-so-vat-chat-dai-hoc-cong-nghe-sai-gon-1.jpg');
+
+            /* 2. Cấu hình ảnh tràn toàn bộ màn hình, bất kể kích thước */
+            background-size: cover;
+
+            /* 3. Căn ảnh luôn nằm giữa */
+            background-position: center center;
+
+            /* 4. Không cho phép ảnh lặp lại */
+            background-repeat: no-repeat;
+
+            /* 5. Giữ ảnh cố định, khi cuộn trang ảnh nền không di chuyển (tạo hiệu ứng đẹp) */
+            background-attachment: fixed;
+
+            /* 6. Thêm một màu nền dự phòng nếu ảnh chưa tải kịp */
+            background-color: #f8f9fa;
+        }
+
+        /* Thêm một mẹo nhỏ: Làm cho phần nội dung chính nổi bật hơn trên nền ảnh */
+        .container {
+            /* Tạo một lớp nền mờ nhẹ trắng sau lưng camera để dễ nhìn */
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 50px !important;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }

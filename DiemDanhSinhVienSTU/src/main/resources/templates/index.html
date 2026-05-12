@@ -3,51 +3,78 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-width=1.0">
-    <title>Hệ Thống Điểm Danh QR</title>
+    <title>Hệ Thống Điểm Danh QR - STU</title>
+    <link rel="stylesheet" href="/css/style.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 </head>
 <body class="bg-light">
 
 <div class="container mt-5 text-center">
-    <h2 class="mb-4 text-primary">Hệ Thống Quét Mã Điểm Danh</h2>
+    <h2 class="mb-4 text-primary fw-bold">Hệ Thống Quét Mã Điểm Danh STU</h2>
 
     <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card shadow-sm mb-4">
-                <div class="card-body">
-                    <label for="caHocInput" class="form-label fw-bold">Điền vào ca học hiện tại</label>
-                    <input type="text" id="caHocInput" class="form-control form-control-lg text-center" placeholder="Ví dụ: T4-Ca1,...">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-sm mb-4 border-0">
+                <div class="card-body bg-white rounded">
+                    <label for="caHocInput" class="form-label fw-bold text-secondary">Nhập Ca Học Hiện Tại:</label>
+                    <input type="text" id="caHocInput" class="form-control form-control-lg text-center fw-bold text-primary"
+                           placeholder="VD: Tuần 1_T2_Ca1">
                 </div>
             </div>
-            <div class="position-relative" style="width: 100%;">
-                <div id="reader" class="bg-white p-2 border rounded shadow-sm" style="width: 100%;"></div>
-                <div id="messageBox" class="alert position-absolute top-0 start-50 translate-middle-x mt-3 shadow-sm text-center px-4 py-2"
-                     style="display: none; z-index: 999; font-size: 1.1rem; width: auto; white-space: nowrap;" role="alert">
-                </div>
 
+            <div class="position-relative w-100 mb-4">
+                <div id="reader" class="bg-white p-2 border rounded shadow-sm w-100"></div>
+
+                <div id="messageBox" class="alert position-absolute top-0 start-50 translate-middle-x mt-3 shadow text-center px-4 py-2"
+                     style="display: none; z-index: 999; font-size: 1.1rem; white-space: nowrap;" role="alert">
+                </div>
             </div>
+
+            <a href="/sessions" class="btn btn-primary btn-lg shadow-sm w-100 fw-bold">
+                Quản Lý Lịch Sử Ca Học
+            </a>
         </div>
     </div>
 </div>
 
 <script>
+    // --- ĐOẠN CODE MỚI BỔ SUNG: QUẢN LÝ TỰ ĐỘNG LƯU CA HỌC ---
+    document.addEventListener("DOMContentLoaded", function() {
+        const caHocInput = document.getElementById("caHocInput");
+
+        // 1. Khi trang vừa tải xong, kiểm tra xem trước đó có lưu ca học nào không
+        const caHocDaLuu = localStorage.getItem("caHocGhiNho");
+        if (caHocDaLuu) {
+            caHocInput.value = caHocDaLuu; // Nếu có thì tự động điền vào ô input
+        }
+
+        // 2. Bắt sự kiện mỗi khi người dùng gõ chữ vào ô input -> Lưu lại ngay lập tức
+        caHocInput.addEventListener("input", function(e) {
+            localStorage.setItem("caHocGhiNho", e.target.value.trim());
+        });
+    });
+    // --- KẾT THÚC ĐOẠN CODE MỚI ---
+
     let isProcessing = false;
 
     function onScanSuccess(decodedText, decodedResult) {
         if (isProcessing) return;
         isProcessing = true;
 
-        const caHocDuocChon = document.getElementById("caHocInput").value;
+        const caHocDuocChon = document.getElementById("caHocInput").value.trim();
+
         if (caHocDuocChon === "") {
-            alert("Vui lòng nhập ca học trước khi bắt đầu quét!");
+            alert("Vui lòng nhập Phiên/Ca học trước khi bắt đầu quét!");
             isProcessing = false;
             return;
         }
+
         const payload = {
             maQr: decodedText,
             caHoc: caHocDuocChon
         };
+
         fetch('/api/quet-ma', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -62,43 +89,29 @@
             msgBox.style.display = "block";
             msgBox.innerHTML = "<strong>" + data.text + "</strong>";
 
-            // Khai báo sẵn các class định dạng vị trí (Overlay)
-            const baseClasses = "alert position-absolute top-0 start-50 translate-middle-x mt-3 shadow-sm text-center px-4 py-2 ";
+            const baseClasses = "alert position-absolute top-0 start-50 translate-middle-x mt-3 shadow text-center px-4 py-2 ";
 
             if (data.status === 200) {
-                // Xanh: Thành công
                 msgBox.className = baseClasses + "alert-success";
             } else if (data.status === 409) {
-                // Vàng: Trùng lặp
                 msgBox.className = baseClasses + "alert-warning";
             } else {
-                // Đỏ: Lỗi định dạng
                 msgBox.className = baseClasses + "alert-danger";
             }
 
-            // Tự động ẩn thông báo và mở khóa camera sau 1.5 giây
             setTimeout(() => {
                 isProcessing = false;
                 msgBox.style.display = "none";
             }, 1500);
         })
         .catch(error => {
-            console.error('Lỗi khi gửi API:', error);
+            console.error('Lỗi API:', error);
             isProcessing = false;
         });
     }
 
-    function onScanFailure(error) {
-        // Bỏ qua lỗi khi camera chưa bắt được nét QR
-    }
-
-    // Khởi tạo máy quét
-    let html5QrcodeScanner = new Html5QrcodeScanner(
-        "reader",
-        { fps: 10, qrbox: {width: 250, height: 250} },
-        false);
-
-    html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+    let html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: {width: 250, height: 250} }, false);
+    html5QrcodeScanner.render(onScanSuccess, (error) => {});
 </script>
 
 </body>
